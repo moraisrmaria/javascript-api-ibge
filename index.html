@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estados Brasileiros</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <main class="container py-5" style="max-width: 600px;">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h3 fw-bold text-primary text-center mb-2">Estados Brasileiros</h1>
+                <p class="text-muted text-center mb-4">Lista carregada via API de Localidades do IBGE.</p>
+                <div id="status" class="alert alert-info py-2 text-center" role="status">
+                    Carregando estados...
+                </div>
+                <ul id="lista-estados" class="list-group list-group-flush"></ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Falha na resposta da API");
+                }
+                return response.json();
+            })
+            .then(estados => {
+                const statusEl = document.getElementById("status");
+                const lista = document.getElementById("lista-estados");
+
+                statusEl.classList.remove("alert-info");
+                statusEl.classList.add("alert-success");
+                statusEl.textContent = `${estados.length} estados carregados com sucesso.`;
+
+                estados.forEach(estado => {
+                    const item = document.createElement("li");
+                    item.className = "list-group-item d-flex justify-content-between align-items-center";
+
+                    const nomeSpan = document.createElement("span");
+                    nomeSpan.textContent = estado.nome;
+
+                    const siglaBadge = document.createElement("span");
+                    siglaBadge.className = "badge bg-primary rounded-pill";
+                    siglaBadge.textContent = estado.sigla;
+
+                    item.appendChild(nomeSpan);
+                    item.appendChild(siglaBadge);
+                    lista.appendChild(item);
+                });
+            })
+            .catch(error => {
+                const statusEl = document.getElementById("status");
+                statusEl.classList.remove("alert-info");
+                statusEl.classList.add("alert-danger");
+                statusEl.textContent = "Não foi possível carregar os estados no momento.";
+                console.error("Erro ao ler o arquivo:", error);
+            });
+    </script>
+</body>
+</html>
